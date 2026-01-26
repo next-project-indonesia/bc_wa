@@ -6,406 +6,282 @@
     <title>Login - WhatsApp Broadcast</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
     <style>
-        body {
-            background: linear-gradient(135deg, #075E54, #128C7E);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .login-container {
             min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 20px;
-        }
-        
-        .login-wrapper {
-            width: 100%;
-            max-width: 420px;
-            animation: fadeIn 0.6s ease;
-        }
-        
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-            color: white;
-        }
-        
-        .login-header i {
-            font-size: 64px;
-            margin-bottom: 15px;
-            display: block;
-            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-        
-        .login-header h1 {
-            font-size: 28px;
-            margin-bottom: 8px;
-            font-weight: 700;
-        }
-        
-        .login-header p {
-            opacity: 0.9;
-            font-size: 15px;
         }
         
         .login-card {
             background: white;
             border-radius: 16px;
             padding: 40px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
         
-        .form-group {
-            margin-bottom: 24px;
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
         }
         
-        .form-label {
+        .login-logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            border-radius: 50%;
             display: flex;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
-            font-weight: 600;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            margin: 0 auto 15px;
         }
         
-        .input-with-icon {
-            position: relative;
+        .login-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 5px;
         }
         
-        .input-icon {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
+        .login-subtitle {
             color: #666;
-            font-size: 18px;
-        }
-        
-        .input-with-icon .form-control {
-            padding-left: 48px;
-        }
-        
-        .remember-forgot {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
             font-size: 14px;
         }
         
-        .remember-me {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
+        .login-form {
+            margin-top: 30px;
         }
         
-        .forgot-password {
-            color: #25D366;
-            text-decoration: none;
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
             font-weight: 500;
+            color: #333;
         }
         
-        .forgot-password:hover {
-            text-decoration: underline;
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.2);
         }
         
         .login-footer {
             text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
+            margin-top: 20px;
             color: #666;
-            font-size: 14px;
+            font-size: 13px;
         }
         
-        .login-footer a {
-            color: #25D366;
-            text-decoration: none;
-            font-weight: 500;
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
         }
         
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .alert-danger {
+            background: #FFEBEE;
+            border: 1px solid #FFCDD2;
+            color: #C62828;
         }
         
-        @media (max-width: 480px) {
-            .login-card {
-                padding: 30px 25px;
-            }
-            
-            .login-header i {
-                font-size: 48px;
-            }
-            
-            .login-header h1 {
-                font-size: 24px;
-            }
+        .alert-success {
+            background: #E8F5E9;
+            border: 1px solid #C8E6C9;
+            color: #2E7D32;
         }
     </style>
 </head>
 <body>
-    <div class="login-wrapper">
-        <div class="login-header">
-            <i class="fab fa-whatsapp"></i>
-            <h1>WhatsApp Broadcast</h1>
-            <p>Panel Broadcast WhatsApp Personal</p>
-        </div>
-        
+    <div class="login-container">
         <div class="login-card">
-            <div id="loginAlert" class="alert alert-danger" style="display: none; margin-bottom: 20px;"></div>
+            <div class="login-logo">
+                <div class="login-logo-icon">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <h1 class="login-title">WhatsApp Broadcast</h1>
+                <p class="login-subtitle">Kirim pesan massal dengan mudah</p>
+            </div>
             
-            <form id="loginForm" onsubmit="event.preventDefault(); login();">
+            <div id="loginAlert" class="alert"></div>
+            
+            <div class="login-form">
                 <div class="form-group">
                     <label class="form-label">
-                        <i class="fas fa-envelope"></i> Alamat Email
+                        <i class="fas fa-envelope"></i> Email
                     </label>
-                    <div class="input-with-icon">
-                        <i class="fas fa-user input-icon"></i>
-                        <input type="email" id="email" class="form-control" 
-                               placeholder="nama@email.com" required autofocus>
-                    </div>
+                    <input type="email" id="email" class="form-control" placeholder="masukkan email Anda" required>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">
                         <i class="fas fa-lock"></i> Password
                     </label>
-                    <div class="input-with-icon">
-                        <i class="fas fa-key input-icon"></i>
-                        <input type="password" id="password" class="form-control" 
-                               placeholder="Masukkan password" required>
-                    </div>
+                    <input type="password" id="password" class="form-control" placeholder="masukkan password" required>
                 </div>
                 
-                <div class="remember-forgot">
-                    <label class="remember-me">
-                        <input type="checkbox" id="rememberMe">
-                        <span>Ingat saya</span>
-                    </label>
-                    <a href="#" class="forgot-password" onclick="showForgotPassword()">
-                        Lupa password?
-                    </a>
-                </div>
-                
-                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
-                    <i class="fas fa-sign-in-alt"></i> Masuk ke Panel
+                <button class="btn-login" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i> Login
                 </button>
-            </form>
-            
-            <div class="login-footer">
-                <p>
-                    <i class="fas fa-info-circle"></i> 
-                    Gunakan akun yang sudah didaftarkan oleh administrator.
-                    <br><br>
-                    <small style="opacity: 0.7;">
-                        Free Plan - Firebase Hosting
-                    </small>
-                </p>
+                
+                <div class="login-footer">
+                    <p>Belum punya akun? <a href="javascript:void(0)" onclick="showRegister()">Daftar disini</a></p>
+                    <p style="margin-top: 10px; font-size: 12px; color: #999;">
+                        *Gunakan email dan password untuk login
+                    </p>
+                </div>
             </div>
         </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
-    <script src="firebase.js"></script>
+    <script src="firebase-config.js"></script>
     
     <script>
-        // Cek jika sudah login
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                // Redirect ke dashboard jika sudah login
-                window.location.href = "index.html";
-            }
-        });
-        
-        // Fungsi login
+        // Fungsi Login
         async function login() {
             const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const rememberMe = document.getElementById('rememberMe').checked;
-            const loginBtn = document.getElementById('loginBtn');
+            const password = document.getElementById('password').value.trim();
             const alertBox = document.getElementById('loginAlert');
             
-            // Reset alert
-            alertBox.style.display = 'none';
-            alertBox.innerHTML = '';
-            
-            // Validasi input
+            // Validasi
             if (!email || !password) {
                 showAlert('Email dan password harus diisi', 'danger');
                 return;
             }
             
-            if (!validateEmail(email)) {
-                showAlert('Format email tidak valid', 'danger');
-                return;
-            }
-            
-            // Disable button dan show loading
-            const originalText = loginBtn.innerHTML;
-            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
-            loginBtn.disabled = true;
-            
             try {
-                // Set persistence (remember me)
-                await auth.setPersistence(
-                    rememberMe 
-                        ? firebase.auth.Auth.Persistence.LOCAL 
-                        : firebase.auth.Auth.Persistence.SESSION
-                );
-                
                 // Login dengan Firebase Auth
                 const userCredential = await auth.signInWithEmailAndPassword(email, password);
                 const user = userCredential.user;
                 
-                // Simpan log login ke Firestore
-                try {
-                    await db.collection('login_logs').add({
-                        userId: user.uid,
-                        email: email,
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                        ip: await getUserIP(),
-                        userAgent: navigator.userAgent
-                    });
-                    
-                    // Update user document
-                    await db.collection('users').doc(user.uid).set({
-                        email: email,
-                        lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true });
-                    
-                } catch (logError) {
-                    console.warn('Gagal menyimpan log:', logError);
-                }
-                
-                // Redirect ke dashboard
                 showAlert('Login berhasil! Mengalihkan...', 'success');
+                
+                // Tunggu 2 detik lalu redirect ke halaman utama
                 setTimeout(() => {
                     window.location.href = "index.html";
-                }, 1000);
+                }, 2000);
                 
             } catch (error) {
-                // Handle error
-                let errorMessage = 'Login gagal';
+                console.error('Login error:', error);
                 
-                switch(error.code) {
+                // Handle error types
+                let errorMessage = 'Login gagal. ';
+                
+                switch (error.code) {
                     case 'auth/user-not-found':
-                        errorMessage = 'Email tidak ditemukan';
+                        errorMessage += 'User tidak ditemukan.';
                         break;
                     case 'auth/wrong-password':
-                        errorMessage = 'Password salah';
+                        errorMessage += 'Password salah.';
                         break;
                     case 'auth/invalid-email':
-                        errorMessage = 'Format email tidak valid';
-                        break;
-                    case 'auth/too-many-requests':
-                        errorMessage = 'Terlalu banyak percobaan. Coba lagi nanti';
+                        errorMessage += 'Email tidak valid.';
                         break;
                     case 'auth/user-disabled':
-                        errorMessage = 'Akun dinonaktifkan';
+                        errorMessage += 'Akun dinonaktifkan.';
+                        break;
+                    case 'auth/too-many-requests':
+                        errorMessage += 'Terlalu banyak percobaan login. Coba lagi nanti.';
                         break;
                     default:
-                        errorMessage = error.message;
+                        errorMessage += error.message;
                 }
                 
                 showAlert(errorMessage, 'danger');
-                
-            } finally {
-                // Reset button
-                loginBtn.innerHTML = originalText;
-                loginBtn.disabled = false;
+            }
+        }
+        
+        // Fungsi untuk auto-register (untuk demo)
+        async function autoRegister() {
+            const email = 'demo@whatsapp.com';
+            const password = 'demo123';
+            
+            try {
+                await auth.createUserWithEmailAndPassword(email, password);
+                showAlert('Akun demo berhasil dibuat! Silakan login dengan:<br>Email: demo@whatsapp.com<br>Password: demo123', 'success');
+            } catch (error) {
+                if (error.code === 'auth/email-already-in-use') {
+                    // User sudah ada, bisa langsung login
+                    showAlert('Akun demo sudah tersedia. Silakan login dengan:<br>Email: demo@whatsapp.com<br>Password: demo123', 'info');
+                } else {
+                    showAlert('Gagal membuat akun demo: ' + error.message, 'danger');
+                }
+            }
+        }
+        
+        // Tampilkan register info
+        function showRegister() {
+            if (confirm('Untuk versi demo, gunakan:\n\nEmail: demo@whatsapp.com\nPassword: demo123\n\nBuat akun demo?')) {
+                autoRegister();
             }
         }
         
         // Fungsi show alert
         function showAlert(message, type) {
             const alertBox = document.getElementById('loginAlert');
-            
+            alertBox.innerHTML = message;
             alertBox.className = `alert alert-${type}`;
-            alertBox.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <i class="fas fa-${type === 'danger' ? 'exclamation-circle' : 'check-circle'}"></i>
-                    <span>${message}</span>
-                </div>
-                <button onclick="this.parentElement.style.display='none'" 
-                        style="background: none; border: none; cursor: pointer;">
-                    <i class="fas fa-times"></i>
-                </button>
-            `;
-            alertBox.style.display = 'flex';
+            alertBox.style.display = 'block';
             
-            // Auto hide setelah 5 detik untuk success
-            if (type !== 'danger') {
-                setTimeout(() => {
-                    alertBox.style.display = 'none';
-                }, 5000);
-            }
-        }
-        
-        // Fungsi validasi email
-        function validateEmail(email) {
-            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return re.test(email);
-        }
-        
-        // Fungsi get user IP
-        async function getUserIP() {
-            try {
-                const response = await fetch('https://api.ipify.org?format=json');
-                const data = await response.json();
-                return data.ip;
-            } catch {
-                return 'unknown';
-            }
-        }
-        
-        // Fungsi forgot password
-        function showForgotPassword() {
-            const email = document.getElementById('email').value.trim();
-            
-            if (!email) {
-                showAlert('Masukkan email terlebih dahulu', 'danger');
-                document.getElementById('email').focus();
-                return;
-            }
-            
-            if (!validateEmail(email)) {
-                showAlert('Format email tidak valid', 'danger');
-                return;
-            }
-            
-            if (confirm(`Kirim reset password ke ${email}?`)) {
-                resetPassword(email);
-            }
-        }
-        
-        // Fungsi reset password
-        async function resetPassword(email) {
-            try {
-                await auth.sendPasswordResetEmail(email);
-                showAlert('Email reset password telah dikirim. Cek inbox Anda.', 'success');
-            } catch (error) {
-                showAlert('Gagal mengirim email reset: ' + error.message, 'danger');
-            }
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, type === 'success' ? 5000 : 10000);
         }
         
         // Enter key untuk login
-        document.getElementById('password').addEventListener('keypress', (e) => {
+        document.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 login();
             }
         });
         
-        // Focus ke email field saat halaman load
-        document.getElementById('email').focus();
+        // Auto focus on email field
+        window.onload = function() {
+            document.getElementById('email').focus();
+        };
     </script>
 </body>
 </html>
