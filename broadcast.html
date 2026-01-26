@@ -1,47 +1,335 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Broadcast - WhatsApp Broadcast</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>WhatsApp Broadcast - Kirim Share Link</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .logo-text h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .logo-text span {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .nav {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .nav-list {
+            list-style: none;
+            display: flex;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px;
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        
+        .nav-link.active {
+            color: #667eea;
+            background: linear-gradient(to right, rgba(102, 126, 234, 0.1), transparent);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .card-title i {
+            color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .btn-outline {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #25D366;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #128C7E;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+            font-family: inherit;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #E8F5E9;
+            border: 1px solid #C8E6C9;
+            color: #2E7D32;
+        }
+        
+        .alert-danger {
+            background: #FFEBEE;
+            border: 1px solid #FFCDD2;
+            color: #C62828;
+        }
+        
+        .alert-warning {
+            background: #FFF3E0;
+            border: 1px solid #FFE0B2;
+            color: #EF6C00;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .progress-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-list {
+                flex-wrap: wrap;
+            }
+            
+            .nav-link {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+        }
+    </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
 </head>
-
 <body>
     <div class="container">
-        <!-- Header -->
-        <header class="header">
+        <div class="header">
             <div class="logo">
                 <div class="logo-icon">
                     <i class="fab fa-whatsapp"></i>
                 </div>
                 <div class="logo-text">
                     <h1>WhatsApp Broadcast</h1>
-                    <span>Kirim Pesan Massal</span>
+                    <span>Kirim Link/Share ke Banyak Kontak</span>
                 </div>
             </div>
-
             <div class="user-info">
-                <div class="user-email" id="userEmail">
-                    <i class="fas fa-user-circle"></i>
-                    <span>Loading...</span>
-                </div>
-                <div style="display: flex; gap: 10px;">
-                    <a href="index.html" class="btn btn-outline btn-sm">
-                        <i class="fas fa-arrow-left"></i> Dashboard
-                    </a>
-                    <button class="btn btn-outline btn-sm" onclick="logout()">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </button>
-                </div>
+                <button class="btn btn-outline" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
             </div>
-        </header>
+        </div>
 
-        <!-- Navigation -->
         <nav class="nav">
             <ul class="nav-list">
                 <li>
@@ -63,7 +351,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="javascript:void(0)" class="nav-link" onclick="initWhatsApp()">
+                    <a href="#" class="nav-link" onclick="connectWhatsApp()">
                         <i class="fas fa-plug"></i>
                         <span>Connect WA</span>
                     </a>
@@ -71,255 +359,126 @@
             </ul>
         </nav>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Status & Connection -->
+        <main>
+            <!-- Status WhatsApp -->
             <div class="card">
                 <h3 class="card-title">
-                    <i class="fas fa-network-wired"></i> Status Koneksi
+                    <i class="fas fa-network-wired"></i> Status WhatsApp
                 </h3>
-                <div id="whatsappStatus" class="status-disconnected">
+                <div id="whatsappStatus" style="display: flex; align-items: center; gap: 15px; padding: 15px; background: #FFEBEE; border-radius: 8px; color: #C62828;">
                     <i class="fas fa-times-circle"></i>
                     <div>
                         <strong>WhatsApp belum terhubung</strong>
                         <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.8;">
-                            Scan QR Code untuk menghubungkan
+                            Klik "Connect WA" untuk menghubungkan
                         </p>
                     </div>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
-                    <button class="btn btn-primary" onclick="initWhatsApp()">
-                        <i class="fas fa-plug"></i> Hubungkan WhatsApp
-                    </button>
-                    <button class="btn btn-outline" onclick="disconnectWhatsApp()">
-                        <i class="fas fa-power-off"></i> Putuskan Koneksi
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="connectWhatsApp()">
+                        <i class="fas fa-plug"></i> Connect WhatsApp
                     </button>
                     <button class="btn btn-outline" onclick="checkWhatsAppStatus()">
-                        <i class="fas fa-wifi"></i> Cek Status
+                        <i class="fas fa-sync"></i> Cek Status
                     </button>
-                </div>
-                
-                <!-- QR Code Modal -->
-                <div id="qrModal" class="modal" style="display: none;">
-                    <div class="modal-content" style="max-width: 400px;">
-                        <h3 style="margin-bottom: 20px;">
-                            <i class="fas fa-qrcode"></i> Scan QR Code
-                        </h3>
-                        <div id="qrCodeContainer" style="text-align: center; padding: 20px;">
-                            <div class="loading"></div>
-                            <p>Generating QR Code...</p>
-                        </div>
-                        <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
-                            <p><strong>Cara menghubungkan:</strong></p>
-                            <ol style="margin: 10px 0 0 20px; padding: 0;">
-                                <li>Buka WhatsApp di ponsel Anda</li>
-                                <li>Ketuk <strong>Menu</strong> → <strong>Linked Devices</strong></li>
-                                <li>Ketuk <strong>Link a Device</strong></li>
-                                <li>Scan QR Code di atas</li>
-                            </ol>
-                        </div>
-                        <div style="text-align: right; margin-top: 20px;">
-                            <button class="btn btn-primary" onclick="closeQRModal()">Tutup</button>
-                        </div>
-                    </div>
                 </div>
             </div>
 
             <!-- Broadcast Form -->
             <div class="card">
                 <h3 class="card-title">
-                    <i class="fas fa-edit"></i> Form Broadcast
+                    <i class="fas fa-share-alt"></i> Kirim Share Link
                 </h3>
-
-                <!-- Alert Container -->
-                <div id="broadcastAlert"></div>
-
-                <form id="broadcastForm">
-                    <!-- Message Type -->
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-font"></i> Tipe Pesan
-                        </label>
-                        <select id="messageType" class="form-control" onchange="toggleMediaInput()">
-                            <option value="text">📝 Teks Saja</option>
-                            <option value="image">🖼️ Teks + Gambar</option>
-                            <option value="document">📎 Teks + Dokumen</option>
-                        </select>
+                
+                <div id="alertContainer"></div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-link"></i> URL/Link yang akan di-share
+                    </label>
+                    <input type="url" id="shareUrl" class="form-control" placeholder="https://example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-comment"></i> Pesan Pendamping (Opsional)
+                    </label>
+                    <textarea id="message" class="form-control" placeholder="Contoh: Halo, cek link ini ya..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-users"></i> Penerima
+                    </label>
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn btn-outline btn-sm" onclick="addContactField()" style="margin-bottom: 10px;">
+                            <i class="fas fa-plus"></i> Tambah Nomor
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="importFromCSV()" style="margin-bottom: 10px; margin-left: 10px;">
+                            <i class="fas fa-file-import"></i> Import CSV
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="loadSavedContacts()" style="margin-bottom: 10px; margin-left: 10px;">
+                            <i class="fas fa-users"></i> Gunakan Kontak Tersimpan
+                        </button>
                     </div>
-
-                    <!-- Message Content -->
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-comment-dots"></i> Isi Pesan
-                            <span style="color: #666; font-weight: normal; font-size: 13px;">
-                                (Gunakan {nama} untuk personalisasi)
-                            </span>
-                        </label>
-                        <textarea id="messageContent" class="form-control" placeholder="Tulis pesan broadcast Anda di sini...
-Contoh:
-Halo {nama},
-
-Kami ingin menginformasikan...
-
-Terima kasih,
-Tim Kami" rows="6" required></textarea>
-                        <div style="display: flex; justify-content: space-between; margin-top: 8px;">
-                            <small style="color: #666;">
-                                <span id="charCount">0</span>/1000 karakter
-                            </small>
-                            <div>
-                                <button type="button" class="btn btn-sm" onclick="insertTemplate()"
-                                    style="padding: 4px 12px; font-size: 13px;">
-                                    <i class="fas fa-magic"></i> Template
-                                </button>
-                                <button type="button" class="btn btn-sm" onclick="previewMessage()"
-                                    style="padding: 4px 12px; font-size: 13px;">
-                                    <i class="fas fa-eye"></i> Preview
-                                </button>
-                            </div>
+                    
+                    <div id="recipientsContainer">
+                        <!-- Dynamic phone number inputs will be added here -->
+                        <div class="recipient-item" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" class="form-control phone-input" placeholder="628123456789" style="flex: 1;">
+                            <button class="btn btn-outline btn-sm" onclick="removeRecipient(this)" style="padding: 8px 12px;">
+                                <i class="fas fa-times"></i>
+                            </button>
                         </div>
                     </div>
-
-                    <!-- Media Input -->
-                    <div class="form-group" id="mediaGroup" style="display: none;">
-                        <label class="form-label">
-                            <i class="fas fa-file-upload"></i> File Pendukung
-                        </label>
-                        <input type="file" id="mediaFile" class="form-control" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="previewFile()">
-                        <small style="color: #666; display: block; margin-top: 5px;">
-                            📁 Maksimal 16MB untuk gambar, 100MB untuk dokumen
+                    
+                    <div id="csvImportSection" style="display: none; margin-top: 20px;">
+                        <input type="file" id="csvFile" accept=".csv" style="margin-bottom: 10px;">
+                        <button class="btn btn-primary btn-sm" onclick="processCSV()">
+                            <i class="fas fa-check"></i> Import CSV
+                        </button>
+                        <small style="display: block; margin-top: 5px; color: #666;">
+                            Format CSV: nomor,nama (contoh: 628123456789,John)
                         </small>
-                        <div id="filePreview" class="file-preview" style="display: none;">
-                            <!-- File preview akan muncul di sini -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-cogs"></i> Pengaturan
+                    </label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label>Delay Antar Pesan (detik)</label>
+                            <select id="delay" class="form-control">
+                                <option value="1">1 detik</option>
+                                <option value="2" selected>2 detik</option>
+                                <option value="5">5 detik</option>
+                                <option value="10">10 detik</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Batas Pengiriman</label>
+                            <select id="limit" class="form-control">
+                                <option value="50">50 pesan</option>
+                                <option value="100" selected>100 pesan</option>
+                                <option value="250">250 pesan</option>
+                            </select>
                         </div>
                     </div>
-
-                    <!-- Recipient Selection -->
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-users"></i> Penerima
-                        </label>
-                        <div class="radio-group">
-                            <label class="radio-item">
-                                <input type="radio" name="recipientType" value="all" checked onchange="toggleRecipientSelection()">
-                                <span>Semua Kontak</span>
-                            </label>
-                            <label class="radio-item">
-                                <input type="radio" name="recipientType" value="selected" onchange="toggleRecipientSelection()">
-                                <span>Kontak Terpilih</span>
-                            </label>
-                            <label class="radio-item">
-                                <input type="radio" name="recipientType" value="csv" onchange="toggleRecipientSelection()">
-                                <span>Upload CSV Baru</span>
-                            </label>
-                        </div>
-
-                        <!-- Selected Contacts -->
-                        <div id="selectedContactsContainer" style="display: none; margin-top: 15px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <label class="form-label" style="margin-bottom: 0;">Pilih Kontak</label>
-                                <div>
-                                    <button type="button" class="btn btn-sm" onclick="selectAllContacts()">
-                                        <i class="fas fa-check-square"></i> Pilih Semua
-                                    </button>
-                                    <button type="button" class="btn btn-sm" onclick="deselectAllContacts()">
-                                        <i class="fas fa-times-circle"></i> Hapus Semua
-                                    </button>
-                                </div>
-                            </div>
-                            <div id="contactsChecklist" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 15px;">
-                                <div style="text-align: center; padding: 20px; color: #666;">
-                                    <div class="loading"></div>
-                                    <p>Memuat kontak...</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- CSV Upload -->
-                        <div id="csvContainer" style="display: none; margin-top: 15px;">
-                            <label class="form-label">
-                                <i class="fas fa-file-csv"></i> Upload File CSV
-                            </label>
-                            <input type="file" id="csvFile" class="form-control" accept=".csv" onchange="previewCSV()">
-                            <small style="color: #666; display: block; margin-top: 5px;">
-                                Format: nomor,nama,grup (contoh: 628123456789,John Doe,Klien)
-                            </small>
-                            <div id="csvPreview" class="csv-preview" style="display: none; margin-top: 15px;">
-                                <!-- CSV preview akan muncul di sini -->
-                            </div>
-                            <div style="margin-top: 10px;">
-                                <button type="button" class="btn btn-sm" onclick="uploadCSV()" style="display: none;" id="uploadCSVBtn">
-                                    <i class="fas fa-upload"></i> Simpan Kontak
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Sending Options -->
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-cogs"></i> Opsi Pengiriman
-                        </label>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                            <div>
-                                <label class="form-label">Delay Antar Pesan</label>
-                                <select id="delayTime" class="form-control">
-                                    <option value="1000">1 detik</option>
-                                    <option value="2000" selected>2 detik</option>
-                                    <option value="5000">5 detik</option>
-                                    <option value="10000">10 detik</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="form-label">Batas Harian</label>
-                                <select id="dailyLimit" class="form-control">
-                                    <option value="50">50 pesan</option>
-                                    <option value="100" selected>100 pesan</option>
-                                    <option value="250">250 pesan</option>
-                                    <option value="500">500 pesan</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Summary -->
-                    <div class="form-group">
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
-                            <h4 style="margin-bottom: 10px; color: #333;">Ringkasan</h4>
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
-                                <div>
-                                    <small style="color: #666;">Estimasi Penerima:</small>
-                                    <div style="font-weight: bold; font-size: 18px;" id="estimatedRecipients">0</div>
-                                </div>
-                                <div>
-                                    <small style="color: #666;">Status WA:</small>
-                                    <div id="connectionStatus" style="font-weight: bold; color: #f44336;">
-                                        ❌ Tidak terhubung
-                                    </div>
-                                </div>
-                                <div>
-                                    <small style="color: #666;">Estimasi Waktu:</small>
-                                    <div id="estimatedTime" style="font-weight: bold;">
-                                        0 detik
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div style="display: flex; gap: 10px; margin-top: 25px;">
-                        <button type="button" class="btn btn-primary" onclick="sendBroadcast()" id="sendButton">
-                            <i class="fas fa-paper-plane"></i> Kirim Broadcast
-                        </button>
-                        <button type="button" class="btn btn-outline" onclick="saveDraft()">
-                            <i class="fas fa-save"></i> Simpan Draft
-                        </button>
-                        <button type="button" class="btn btn-outline" onclick="clearForm()">
-                            <i class="fas fa-eraser"></i> Bersihkan
-                        </button>
-                    </div>
-                </form>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 25px;">
+                    <button class="btn btn-primary" onclick="sendBroadcast()" id="sendButton">
+                        <i class="fas fa-paper-plane"></i> Kirim Sekarang
+                    </button>
+                    <button class="btn btn-outline" onclick="testMessage()">
+                        <i class="fas fa-vial"></i> Test ke 1 Nomor
+                    </button>
+                    <button class="btn btn-outline" onclick="clearForm()">
+                        <i class="fas fa-eraser"></i> Bersihkan
+                    </button>
+                </div>
             </div>
 
             <!-- Progress Section -->
@@ -328,7 +487,7 @@ Tim Kami" rows="6" required></textarea>
                     <i class="fas fa-spinner fa-spin"></i> Proses Pengiriman
                 </h3>
                 <div class="progress-container">
-                    <div class="progress-label">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
                         <span id="progressText">Menyiapkan pengiriman...</span>
                         <span id="progressPercent">0%</span>
                     </div>
@@ -336,126 +495,112 @@ Tim Kami" rows="6" required></textarea>
                         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
                     </div>
                 </div>
-                <div id="progressDetails" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
-                        <div>
-                            <small style="color: #666;">Total:</small>
-                            <div style="font-weight: bold;" id="progressTotal">0</div>
-                        </div>
-                        <div>
-                            <small style="color: #666;">Berhasil:</small>
-                            <div style="font-weight: bold; color: #4CAF50;" id="progressSuccess">0</div>
-                        </div>
-                        <div>
-                            <small style="color: #666;">Gagal:</small>
-                            <div style="font-weight: bold; color: #f44336;" id="progressFailed">0</div>
-                        </div>
-                        <div>
-                            <small style="color: #666;">Tersisa:</small>
-                            <div style="font-weight: bold;" id="progressRemaining">0</div>
-                        </div>
+                
+                <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold;" id="totalCount">0</div>
+                        <div style="font-size: 12px; color: #666;">Total</div>
                     </div>
-                    <div id="errorList" style="margin-top: 15px; max-height: 150px; overflow-y: auto;"></div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #25D366;" id="successCount">0</div>
+                        <div style="font-size: 12px; color: #666;">Berhasil</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #f44336;" id="failedCount">0</div>
+                        <div style="font-size: 12px; color: #666;">Gagal</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold;" id="remainingCount">0</div>
+                        <div style="font-size: 12px; color: #666;">Tersisa</div>
+                    </div>
                 </div>
-                <div style="text-align: center; margin-top: 20px;">
-                    <button class="btn btn-danger" onclick="cancelBroadcast()" id="cancelButton">
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn btn-outline" onclick="cancelBroadcast()" id="cancelButton">
                         <i class="fas fa-stop-circle"></i> Batalkan
                     </button>
                 </div>
             </div>
 
-            <!-- Drafts & History -->
+            <!-- Recent Activity -->
             <div class="card">
                 <h3 class="card-title">
-                    <i class="fas fa-history"></i> Draft & Riwayat
+                    <i class="fas fa-history"></i> Aktivitas Terakhir
                 </h3>
-                <div style="margin-bottom: 20px;">
-                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                        <button class="btn btn-sm" onclick="showSection('drafts')" id="btnDrafts">
-                            <i class="fas fa-file-alt"></i> Draft
-                        </button>
-                        <button class="btn btn-sm btn-outline" onclick="showSection('history')" id="btnHistory">
-                            <i class="fas fa-history"></i> Riwayat
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Drafts Section -->
-                <div id="draftsSection">
-                    <div class="table-container">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Pesan</th>
-                                    <th>Diperbarui</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="draftsTable">
-                                <tr>
-                                    <td colspan="3" style="text-align: center; padding: 30px; color: #666;">
-                                        <i class="fas fa-file-alt fa-2x"></i>
-                                        <p style="margin-top: 10px;">Belum ada draft</p>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- History Section -->
-                <div id="historySection" style="display: none;">
-                    <div class="table-container">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Tanggal</th>
-                                    <th>Pesan</th>
-                                    <th>Penerima</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="historyTable">
-                                <tr>
-                                    <td colspan="5" style="text-align: center; padding: 30px; color: #666;">
-                                        <div class="loading"></div>
-                                        <p style="margin-top: 10px;">Memuat riwayat...</p>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Link</th>
+                                <th>Penerima</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityTable">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 30px; color: #666;">
+                                    <i class="fas fa-history fa-2x"></i>
+                                    <p style="margin-top: 10px;">Belum ada aktivitas</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- Preview Modal -->
-    <div id="previewModal" class="modal">
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal">
         <div class="modal-content">
             <h3 style="margin-bottom: 20px;">
-                <i class="fas fa-eye"></i> Preview Pesan
+                <i class="fas fa-qrcode"></i> Scan QR Code WhatsApp
             </h3>
-            <div id="previewContent" style="padding: 20px; background: #f8f9fa; border-radius: 8px; margin-bottom: 20px;">
-                <!-- Preview akan dimuat di sini -->
+            <div id="qrCodeContainer" style="text-align: center; padding: 20px;">
+                <div style="width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                <p style="margin-top: 10px;">Membuat QR Code...</p>
             </div>
-            <div style="text-align: right;">
-                <button class="btn btn-primary" onclick="closePreview()">Tutup</button>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; margin-top: 20px;">
+                <p><strong>Cara menghubungkan:</strong></p>
+                <ol style="margin: 10px 0 0 20px; padding: 0;">
+                    <li>Buka WhatsApp di ponsel Anda</li>
+                    <li>Ketuk <strong>Menu</strong> → <strong>Linked Devices</strong></li>
+                    <li>Ketuk <strong>Link a Device</strong></li>
+                    <li>Scan QR Code di atas</li>
+                </ol>
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="closeQRModal()">Tutup</button>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-    
-    <script src="firebase-config.js"></script>
-    <script src="whatsapp-service.js"></script>
-    <script src="broadcast-app.js"></script>
-</body>
+    <!-- Test Message Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;">
+                <i class="fas fa-vial"></i> Test Pesan
+            </h3>
+            <div class="form-group">
+                <label>Nomor WhatsApp Tujuan</label>
+                <input type="text" id="testPhone" class="form-control" placeholder="628123456789">
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-outline" onclick="closeTestModal()">Batal</button>
+                <button class="btn btn-primary" onclick="sendTestMessage()" style="margin-left: 10px;">Kirim Test</button>
+            </div>
+        </div>
+    </div>
 
+    <script src="app.js"></script>
+    <script src="whatsapp-api.js"></script>
+    
+    <script>
+        // Initialize app
+        window.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+    </script>
+</body>
 </html>
