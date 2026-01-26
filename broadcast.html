@@ -63,7 +63,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="javascript:void(0)" class="nav-link" onclick="connectWhatsApp()">
+                    <a href="javascript:void(0)" class="nav-link" onclick="initWhatsApp()">
                         <i class="fas fa-plug"></i>
                         <span>Connect WA</span>
                     </a>
@@ -83,20 +83,45 @@
                     <div>
                         <strong>WhatsApp belum terhubung</strong>
                         <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.8;">
-                            Hubungkan WhatsApp terlebih dahulu
+                            Scan QR Code untuk menghubungkan
                         </p>
                     </div>
                 </div>
                 <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
-                    <button class="btn btn-primary" onclick="connectWhatsApp()">
+                    <button class="btn btn-primary" onclick="initWhatsApp()">
                         <i class="fas fa-plug"></i> Hubungkan WhatsApp
                     </button>
-                    <button class="btn btn-outline" onclick="testConnection()">
-                        <i class="fas fa-wifi"></i> Test Koneksi
+                    <button class="btn btn-outline" onclick="disconnectWhatsApp()">
+                        <i class="fas fa-power-off"></i> Putuskan Koneksi
                     </button>
-                    <button class="btn btn-outline" onclick="showUsage()">
-                        <i class="fas fa-chart-bar"></i> Lihat Usage
+                    <button class="btn btn-outline" onclick="checkWhatsAppStatus()">
+                        <i class="fas fa-wifi"></i> Cek Status
                     </button>
+                </div>
+                
+                <!-- QR Code Modal -->
+                <div id="qrModal" class="modal" style="display: none;">
+                    <div class="modal-content" style="max-width: 400px;">
+                        <h3 style="margin-bottom: 20px;">
+                            <i class="fas fa-qrcode"></i> Scan QR Code
+                        </h3>
+                        <div id="qrCodeContainer" style="text-align: center; padding: 20px;">
+                            <div class="loading"></div>
+                            <p>Generating QR Code...</p>
+                        </div>
+                        <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <p><strong>Cara menghubungkan:</strong></p>
+                            <ol style="margin: 10px 0 0 20px; padding: 0;">
+                                <li>Buka WhatsApp di ponsel Anda</li>
+                                <li>Ketuk <strong>Menu</strong> → <strong>Linked Devices</strong></li>
+                                <li>Ketuk <strong>Link a Device</strong></li>
+                                <li>Scan QR Code di atas</li>
+                            </ol>
+                        </div>
+                        <div style="text-align: right; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="closeQRModal()">Tutup</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -117,7 +142,8 @@
                         </label>
                         <select id="messageType" class="form-control" onchange="toggleMediaInput()">
                             <option value="text">📝 Teks Saja</option>
-                            <option value="media">🖼️ Teks + Gambar/Dokumen</option>
+                            <option value="image">🖼️ Teks + Gambar</option>
+                            <option value="document">📎 Teks + Dokumen</option>
                         </select>
                     </div>
 
@@ -136,7 +162,7 @@ Halo {nama},
 Kami ingin menginformasikan...
 
 Terima kasih,
-Tim Kami" rows="8" required></textarea>
+Tim Kami" rows="6" required></textarea>
                         <div style="display: flex; justify-content: space-between; margin-top: 8px;">
                             <small style="color: #666;">
                                 <span id="charCount">0</span>/1000 karakter
@@ -159,10 +185,9 @@ Tim Kami" rows="8" required></textarea>
                         <label class="form-label">
                             <i class="fas fa-file-upload"></i> File Pendukung
                         </label>
-                        <input type="file" id="mediaFile" class="form-control"
-                            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="previewFile()">
+                        <input type="file" id="mediaFile" class="form-control" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="previewFile()">
                         <small style="color: #666; display: block; margin-top: 5px;">
-                            📁 Maksimal 5MB | Format: JPG, PNG, PDF, DOC, XLS
+                            📁 Maksimal 16MB untuk gambar, 100MB untuk dokumen
                         </small>
                         <div id="filePreview" class="file-preview" style="display: none;">
                             <!-- File preview akan muncul di sini -->
@@ -176,35 +201,33 @@ Tim Kami" rows="8" required></textarea>
                         </label>
                         <div class="radio-group">
                             <label class="radio-item">
-                                <input type="radio" name="recipientType" value="all" checked
-                                    onchange="toggleRecipientSelection()">
+                                <input type="radio" name="recipientType" value="all" checked onchange="toggleRecipientSelection()">
                                 <span>Semua Kontak</span>
                             </label>
                             <label class="radio-item">
-                                <input type="radio" name="recipientType" value="selected"
-                                    onchange="toggleRecipientSelection()">
+                                <input type="radio" name="recipientType" value="selected" onchange="toggleRecipientSelection()">
                                 <span>Kontak Terpilih</span>
                             </label>
                             <label class="radio-item">
-                                <input type="radio" name="recipientType" value="group"
-                                    onchange="toggleRecipientSelection()">
-                                <span>Per Grup</span>
+                                <input type="radio" name="recipientType" value="csv" onchange="toggleRecipientSelection()">
+                                <span>Upload CSV Baru</span>
                             </label>
                         </div>
 
                         <!-- Selected Contacts -->
                         <div id="selectedContactsContainer" style="display: none; margin-top: 15px;">
-                            <div
-                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <label class="form-label" style="margin-bottom: 0;">
-                                    Pilih Kontak
-                                </label>
-                                <button type="button" class="btn btn-sm" onclick="selectAllContacts()">
-                                    <i class="fas fa-check-square"></i> Pilih Semua
-                                </button>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <label class="form-label" style="margin-bottom: 0;">Pilih Kontak</label>
+                                <div>
+                                    <button type="button" class="btn btn-sm" onclick="selectAllContacts()">
+                                        <i class="fas fa-check-square"></i> Pilih Semua
+                                    </button>
+                                    <button type="button" class="btn btn-sm" onclick="deselectAllContacts()">
+                                        <i class="fas fa-times-circle"></i> Hapus Semua
+                                    </button>
+                                </div>
                             </div>
-                            <div id="contactsChecklist"
-                                style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 15px;">
+                            <div id="contactsChecklist" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 15px;">
                                 <div style="text-align: center; padding: 20px; color: #666;">
                                     <div class="loading"></div>
                                     <p>Memuat kontak...</p>
@@ -212,37 +235,49 @@ Tim Kami" rows="8" required></textarea>
                             </div>
                         </div>
 
-                        <!-- Group Selection -->
-                        <div id="groupContainer" style="display: none; margin-top: 15px;">
-                            <label class="form-label">Pilih Grup</label>
-                            <select id="groupSelect" class="form-control">
-                                <option value="">Loading grup...</option>
-                            </select>
+                        <!-- CSV Upload -->
+                        <div id="csvContainer" style="display: none; margin-top: 15px;">
+                            <label class="form-label">
+                                <i class="fas fa-file-csv"></i> Upload File CSV
+                            </label>
+                            <input type="file" id="csvFile" class="form-control" accept=".csv" onchange="previewCSV()">
+                            <small style="color: #666; display: block; margin-top: 5px;">
+                                Format: nomor,nama,grup (contoh: 628123456789,John Doe,Klien)
+                            </small>
+                            <div id="csvPreview" class="csv-preview" style="display: none; margin-top: 15px;">
+                                <!-- CSV preview akan muncul di sini -->
+                            </div>
+                            <div style="margin-top: 10px;">
+                                <button type="button" class="btn btn-sm" onclick="uploadCSV()" style="display: none;" id="uploadCSVBtn">
+                                    <i class="fas fa-upload"></i> Simpan Kontak
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Schedule Options -->
+                    <!-- Sending Options -->
                     <div class="form-group">
                         <label class="form-label">
-                            <i class="fas fa-clock"></i> Jadwal Pengiriman
+                            <i class="fas fa-cogs"></i> Opsi Pengiriman
                         </label>
-                        <select id="scheduleType" class="form-control" onchange="toggleSchedule()">
-                            <option value="now">⚡ Kirim Sekarang</option>
-                            <option value="schedule">📅 Jadwalkan Nanti</option>
-                        </select>
-
-                        <!-- Schedule Input -->
-                        <div id="scheduleContainer" style="display: none; margin-top: 15px;">
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                <div>
-                                    <label class="form-label">Tanggal</label>
-                                    <input type="date" id="scheduleDate" class="form-control"
-                                        min="<?php echo date('Y-m-d'); ?>">
-                                </div>
-                                <div>
-                                    <label class="form-label">Waktu</label>
-                                    <input type="time" id="scheduleTime" class="form-control">
-                                </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label class="form-label">Delay Antar Pesan</label>
+                                <select id="delayTime" class="form-control">
+                                    <option value="1000">1 detik</option>
+                                    <option value="2000" selected>2 detik</option>
+                                    <option value="5000">5 detik</option>
+                                    <option value="10000">10 detik</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Batas Harian</label>
+                                <select id="dailyLimit" class="form-control">
+                                    <option value="50">50 pesan</option>
+                                    <option value="100" selected>100 pesan</option>
+                                    <option value="250">250 pesan</option>
+                                    <option value="500">500 pesan</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -251,8 +286,7 @@ Tim Kami" rows="8" required></textarea>
                     <div class="form-group">
                         <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
                             <h4 style="margin-bottom: 10px; color: #333;">Ringkasan</h4>
-                            <div
-                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
                                 <div>
                                     <small style="color: #666;">Estimasi Penerima:</small>
                                     <div style="font-weight: bold; font-size: 18px;" id="estimatedRecipients">0</div>
@@ -264,9 +298,9 @@ Tim Kami" rows="8" required></textarea>
                                     </div>
                                 </div>
                                 <div>
-                                    <small style="color: #666;">Mode Pengiriman:</small>
-                                    <div id="deliveryMode" style="font-weight: bold;">
-                                        Sekarang
+                                    <small style="color: #666;">Estimasi Waktu:</small>
+                                    <div id="estimatedTime" style="font-weight: bold;">
+                                        0 detik
                                     </div>
                                 </div>
                             </div>
@@ -302,8 +336,7 @@ Tim Kami" rows="8" required></textarea>
                         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
                     </div>
                 </div>
-                <div id="progressDetails"
-                    style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <div id="progressDetails" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
                         <div>
                             <small style="color: #666;">Total:</small>
@@ -404,8 +437,7 @@ Tim Kami" rows="8" required></textarea>
             <h3 style="margin-bottom: 20px;">
                 <i class="fas fa-eye"></i> Preview Pesan
             </h3>
-            <div id="previewContent"
-                style="padding: 20px; background: #f8f9fa; border-radius: 8px; margin-bottom: 20px;">
+            <div id="previewContent" style="padding: 20px; background: #f8f9fa; border-radius: 8px; margin-bottom: 20px;">
                 <!-- Preview akan dimuat di sini -->
             </div>
             <div style="text-align: right;">
@@ -414,1068 +446,16 @@ Tim Kami" rows="8" required></textarea>
         </div>
     </div>
 
-    <!-- Usage Modal -->
-    <div id="usageModal" class="modal">
-        <div class="modal-content">
-            <h3 style="margin-bottom: 20px;">
-                <i class="fas fa-chart-bar"></i> Usage Statistics
-            </h3>
-            <div id="usageStats">
-                <!-- Usage stats akan dimuat di sini -->
-            </div>
-            <div style="margin-top: 20px; text-align: right;">
-                <button class="btn btn-primary" onclick="closeModal()">Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="firebase.js"></script>
-    <script src="whatsapp.js"></script>
-    <script>
-        // Global variables
-        let contacts = [];
-        let isSending = false;
-        let currentBroadcastId = null;
-        let cancelRequested = false;
-        let currentSection = 'drafts';
-
-        // Check authentication
-        auth.onAuthStateChanged(async (user) => {
-            if (!user) {
-                window.location.href = "login.html";
-            } else {
-                document.getElementById('userEmail').innerHTML = `
-                    <i class="fas fa-user-circle"></i>
-                    <span>${user.email}</span>
-                `;
-
-                // Load initial data
-                await loadContacts();
-                await loadDrafts();
-                await loadBroadcastHistory();
-                updateRecipientCount();
-
-                // Update character count
-                updateCharCount();
-            }
-        });
-
-        // Load contacts
-        async function loadContacts() {
-            try {
-                const userId = auth.currentUser.uid;
-                const snapshot = await db.collection('contacts')
-                    .where('userId', '==', userId)
-                    .orderBy('name')
-                    .get();
-
-                contacts = [];
-                snapshot.forEach(doc => {
-                    contacts.push({
-                        id: doc.id,
-                        ...doc.data()
-                    });
-                });
-
-                renderContactsChecklist();
-                updateGroups();
-                updateRecipientCount();
-
-            } catch (error) {
-                console.error('Error loading contacts:', error);
-                showAlert('Gagal memuat kontak', 'danger');
-            }
-        }
-
-        // Render contacts checklist
-        function renderContactsChecklist() {
-            const checklist = document.getElementById('contactsChecklist');
-
-            if (contacts.length === 0) {
-                checklist.innerHTML = `
-                    <div style="text-align: center; padding: 20px; color: #666;">
-                        <i class="fas fa-users-slash fa-2x"></i>
-                        <p style="margin-top: 10px;">Belum ada kontak</p>
-                        <a href="contacts.html" class="btn btn-sm" style="margin-top: 10px;">
-                            <i class="fas fa-plus"></i> Tambah Kontak
-                        </a>
-                    </div>
-                `;
-                return;
-            }
-
-            checklist.innerHTML = '';
-
-            contacts.forEach(contact => {
-                const div = document.createElement('div');
-                div.style.padding = '8px 0';
-                div.innerHTML = `
-                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                        <input type="checkbox" class="contact-checkbox" 
-                               value="${contact.id}" data-phone="${contact.phone}">
-                        <div>
-                            <div style="font-weight: 500;">${contact.name || 'No Name'}</div>
-                            <div style="font-size: 12px; color: #666;">${contact.phone}</div>
-                        </div>
-                        <span style="margin-left: auto; font-size: 12px; color: #888;">
-                            ${contact.group || 'other'}
-                        </span>
-                    </label>
-                `;
-                checklist.appendChild(div);
-            });
-        }
-
-        // Update groups
-        function updateGroups() {
-            const groupSelect = document.getElementById('groupSelect');
-            const groups = [...new Set(contacts.map(c => c.group).filter(g => g))];
-
-            groupSelect.innerHTML = '<option value="">Semua Grup</option>';
-            groups.forEach(group => {
-                const count = contacts.filter(c => c.group === group).length;
-                groupSelect.innerHTML += `
-                    <option value="${group}">${group} (${count} kontak)</option>
-                `;
-            });
-        }
-
-        // Toggle media input
-        function toggleMediaInput() {
-            const type = document.getElementById('messageType').value;
-            document.getElementById('mediaGroup').style.display =
-                type === 'media' ? 'block' : 'none';
-        }
-
-        // Toggle recipient selection
-        function toggleRecipientSelection() {
-            const type = document.querySelector('input[name="recipientType"]:checked').value;
-
-            document.getElementById('selectedContactsContainer').style.display =
-                type === 'selected' ? 'block' : 'none';
-            document.getElementById('groupContainer').style.display =
-                type === 'group' ? 'block' : 'none';
-
-            updateRecipientCount();
-        }
-
-        // Toggle schedule
-        function toggleSchedule() {
-            const type = document.getElementById('scheduleType').value;
-            document.getElementById('scheduleContainer').style.display =
-                type === 'schedule' ? 'block' : 'none';
-
-            // Update delivery mode display
-            document.getElementById('deliveryMode').textContent =
-                type === 'schedule' ? 'Terjadwal' : 'Sekarang';
-        }
-
-        // Update character count
-        function updateCharCount() {
-            const textarea = document.getElementById('messageContent');
-            const count = textarea.value.length;
-            document.getElementById('charCount').textContent = count;
-
-            if (count > 1000) {
-                textarea.value = textarea.value.substring(0, 1000);
-                document.getElementById('charCount').textContent = 1000;
-                document.getElementById('charCount').style.color = '#f44336';
-            } else if (count > 800) {
-                document.getElementById('charCount').style.color = '#FF9800';
-            } else {
-                document.getElementById('charCount').style.color = '#4CAF50';
-            }
-
-            updateRecipientCount();
-        }
-
-        // Update recipient count
-        function updateRecipientCount() {
-            const type = document.querySelector('input[name="recipientType"]:checked').value;
-            let count = 0;
-
-            if (type === 'all') {
-                count = contacts.length;
-            } else if (type === 'selected') {
-                const selected = document.querySelectorAll('.contact-checkbox:checked').length;
-                count = selected;
-            } else if (type === 'group') {
-                const group = document.getElementById('groupSelect').value;
-                if (group) {
-                    count = contacts.filter(c => c.group === group).length;
-                } else {
-                    count = contacts.length;
-                }
-            }
-
-            document.getElementById('estimatedRecipients').textContent = count;
-
-            // Update connection status
-            if (window.isWhatsAppConnected && window.isWhatsAppConnected()) {
-                document.getElementById('connectionStatus').innerHTML = `
-                    <span style="color: #4CAF50;">✅ Terhubung</span>
-                `;
-            } else {
-                document.getElementById('connectionStatus').innerHTML = `
-                    <span style="color: #f44336;">❌ Tidak terhubung</span>
-                `;
-            }
-        }
-
-        // Insert template
-        function insertTemplate() {
-            const templates = [
-                `Halo {nama},
-
-Kami ingin menginformasikan tentang update terbaru.
-
-Salam,
-Tim Support`,
-
-                `Yang terhormat {nama},
-
-Dengan ini kami sampaikan informasi penting.
-
-Terima kasih,
-Tim Komunikasi`,
-
-                `Hai {nama},
-
-Promo spesial untuk Anda!
-
-📅 Periode: 1-30 Januari 2024
-🎁 Diskon: 20% untuk semua produk
-
-Hubungi kami untuk info lebih lanjut.
-
-Salam,
-Tim Marketing`
-            ];
-
-            const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
-            document.getElementById('messageContent').value = randomTemplate;
-            updateCharCount();
-            showAlert('Template dimasukkan', 'success');
-        }
-
-        // Preview file
-        function previewFile() {
-            const fileInput = document.getElementById('mediaFile');
-            const preview = document.getElementById('filePreview');
-
-            if (!fileInput.files[0]) {
-                preview.style.display = 'none';
-                return;
-            }
-
-            const file = fileInput.files[0];
-
-            // Validate file size (5MB max)
-            if (file.size > 5 * 1024 * 1024) {
-                showAlert('File terlalu besar. Maksimal 5MB', 'danger');
-                fileInput.value = '';
-                preview.style.display = 'none';
-                return;
-            }
-
-            // Validate file type
-            const allowedTypes = [
-                'image/jpeg', 'image/png', 'image/gif',
-                'application/pdf',
-                'application/msword',
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                'application/vnd.ms-excel',
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-            ];
-
-            if (!allowedTypes.includes(file.type)) {
-                showAlert('Tipe file tidak didukung', 'danger');
-                fileInput.value = '';
-                preview.style.display = 'none';
-                return;
-            }
-
-            // Show preview
-            preview.style.display = 'block';
-
-            if (file.type.startsWith('image/')) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    preview.innerHTML = `
-                        <img src="${e.target.result}" 
-                             style="max-width: 200px; max-height: 200px; border-radius: 5px; display: block; margin: 0 auto 10px;">
-                        <div style="text-align: center;">
-                            <div><strong>${file.name}</strong></div>
-                            <div style="font-size: 12px; color: #666;">
-                                ${(file.size / 1024).toFixed(2)}KB • ${file.type}
-                            </div>
-                        </div>
-                    `;
-                };
-                reader.readAsDataURL(file);
-            } else {
-                preview.innerHTML = `
-                    <div style="text-align: center; padding: 20px;">
-                        <i class="fas fa-file fa-3x" style="color: #666;"></i>
-                        <div style="margin-top: 10px;">
-                            <div><strong>${file.name}</strong></div>
-                            <div style="font-size: 12px; color: #666;">
-                                ${(file.size / 1024).toFixed(2)}KB • ${file.type}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
-        // Select all contacts
-        function selectAllContacts() {
-            const checkboxes = document.querySelectorAll('.contact-checkbox');
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-
-            checkboxes.forEach(cb => {
-                cb.checked = !allChecked;
-            });
-
-            updateRecipientCount();
-        }
-
-        // Clear form
-        function clearForm() {
-            if (isSending) {
-                if (!confirm('Broadcast sedang berjalan. Yakin ingin membatalkan dan membersihkan form?')) {
-                    return;
-                }
-                cancelBroadcast();
-            }
-
-            document.getElementById('broadcastForm').reset();
-            document.getElementById('filePreview').style.display = 'none';
-            document.getElementById('selectedContactsContainer').style.display = 'none';
-            document.getElementById('groupContainer').style.display = 'none';
-            document.getElementById('scheduleContainer').style.display = 'none';
-            updateCharCount();
-            showAlert('Form berhasil dibersihkan', 'success');
-        }
-
-        // Save draft
-        async function saveDraft() {
-            const message = document.getElementById('messageContent').value.trim();
-
-            if (!message) {
-                showAlert('Masukkan pesan terlebih dahulu', 'danger');
-                return;
-            }
-
-            try {
-                const userId = auth.currentUser.uid;
-
-                await db.collection('drafts').add({
-                    userId: userId,
-                    message: message,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                showAlert('Draft berhasil disimpan', 'success');
-                await loadDrafts();
-
-            } catch (error) {
-                console.error('Error saving draft:', error);
-                showAlert('Gagal menyimpan draft: ' + error.message, 'danger');
-            }
-        }
-
-        // Load drafts
-        async function loadDrafts() {
-            try {
-                const userId = auth.currentUser.uid;
-                const snapshot = await db.collection('drafts')
-                    .where('userId', '==', userId)
-                    .orderBy('updatedAt', 'desc')
-                    .get();
-
-                const draftsTable = document.getElementById('draftsTable');
-
-                if (snapshot.empty) {
-                    draftsTable.innerHTML = `
-                        <tr>
-                            <td colspan="3" style="text-align: center; padding: 30px; color: #666;">
-                                <i class="fas fa-file-alt fa-2x"></i>
-                                <p style="margin-top: 10px;">Belum ada draft</p>
-                            </td>
-                        </tr>
-                    `;
-                    return;
-                }
-
-                draftsTable.innerHTML = '';
-
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const date = data.updatedAt ?
-                        data.updatedAt.toDate().toLocaleDateString('id-ID') : '-';
-
-                    draftsTable.innerHTML += `
-                        <tr>
-                            <td>
-                                <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">
-                                    ${data.message.substring(0, 100)}...
-                                </div>
-                            </td>
-                            <td>${date}</td>
-                            <td class="actions">
-                                <button class="btn btn-sm" onclick="loadDraft('${doc.id}')" 
-                                        style="padding: 4px 8px;">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="btn btn-sm" onclick="deleteDraft('${doc.id}')" 
-                                        style="padding: 4px 8px; background: #f44336; color: white;">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                });
-
-            } catch (error) {
-                console.error('Error loading drafts:', error);
-            }
-        }
-
-        // Load draft into form
-        async function loadDraft(draftId) {
-            try {
-                const doc = await db.collection('drafts').doc(draftId).get();
-
-                if (doc.exists) {
-                    document.getElementById('messageContent').value = doc.data().message;
-                    updateCharCount();
-                    showAlert('Draft dimuat ke form', 'success');
-                }
-            } catch (error) {
-                console.error('Error loading draft:', error);
-                showAlert('Gagal memuat draft', 'danger');
-            }
-        }
-
-        // Delete draft
-        async function deleteDraft(draftId) {
-            if (!confirm('Hapus draft ini?')) return;
-
-            try {
-                await db.collection('drafts').doc(draftId).delete();
-                showAlert('Draft berhasil dihapus', 'success');
-                await loadDrafts();
-            } catch (error) {
-                console.error('Error deleting draft:', error);
-                showAlert('Gagal menghapus draft', 'danger');
-            }
-        }
-
-        // Load broadcast history
-        async function loadBroadcastHistory() {
-            try {
-                const userId = auth.currentUser.uid;
-                const snapshot = await db.collection('broadcasts')
-                    .where('userId', '==', userId)
-                    .orderBy('sentAt', 'desc')
-                    .limit(20)
-                    .get();
-
-                const historyTable = document.getElementById('historyTable');
-
-                if (snapshot.empty) {
-                    historyTable.innerHTML = `
-                        <tr>
-                            <td colspan="5" style="text-align: center; padding: 30px; color: #666;">
-                                <i class="fas fa-history fa-2x"></i>
-                                <p style="margin-top: 10px;">Belum ada riwayat broadcast</p>
-                            </td>
-                        </tr>
-                    `;
-                    return;
-                }
-
-                historyTable.innerHTML = '';
-
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const date = data.sentAt ?
-                        data.sentAt.toDate().toLocaleDateString('id-ID') : '-';
-
-                    const statusColor = data.status === 'completed' ? 'success' :
-                        data.status === 'failed' ? 'danger' : 'warning';
-
-                    historyTable.innerHTML += `
-                        <tr>
-                            <td>${date}</td>
-                            <td>
-                                <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
-                                    ${data.message ? data.message.substring(0, 50) + '...' : '-'}
-                                </div>
-                            </td>
-                            <td>${data.totalContacts || 0}</td>
-                            <td>
-                                <span class="badge badge-${statusColor}">
-                                    ${data.status || 'unknown'}
-                                </span>
-                            </td>
-                            <td class="actions">
-                                <button class="btn btn-sm" onclick="viewBroadcast('${doc.id}')"
-                                        style="padding: 4px 8px;">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                });
-
-            } catch (error) {
-                console.error('Error loading history:', error);
-            }
-        }
-
-        // View broadcast details
-        async function viewBroadcast(broadcastId) {
-            try {
-                const doc = await db.collection('broadcasts').doc(broadcastId).get();
-
-                if (doc.exists) {
-                    const data = doc.data();
-                    const details = `
-                        <h4>Detail Broadcast</h4>
-                        <p><strong>Tanggal:</strong> ${data.sentAt ? data.sentAt.toDate().toLocaleString('id-ID') : '-'}</p>
-                        <p><strong>Total Kontak:</strong> ${data.totalContacts || 0}</p>
-                        <p><strong>Berhasil:</strong> ${data.successCount || 0}</p>
-                        <p><strong>Gagal:</strong> ${data.failedCount || 0}</p>
-                        <p><strong>Status:</strong> ${data.status || '-'}</p>
-                        <p><strong>Pesan:</strong><br>${data.message || '-'}</p>
-                    `;
-
-                    showAlert(details, 'info');
-                }
-            } catch (error) {
-                console.error('Error viewing broadcast:', error);
-                showAlert('Gagal memuat detail broadcast', 'danger');
-            }
-        }
-
-        // Show section
-        function showSection(section) {
-            currentSection = section;
-
-            // Update button states
-            document.getElementById('btnDrafts').className =
-                section === 'drafts' ? 'btn btn-sm' : 'btn btn-sm btn-outline';
-            document.getElementById('btnHistory').className =
-                section === 'history' ? 'btn btn-sm' : 'btn btn-sm btn-outline';
-
-            // Show/hide sections
-            document.getElementById('draftsSection').style.display =
-                section === 'drafts' ? 'block' : 'none';
-            document.getElementById('historySection').style.display =
-                section === 'history' ? 'block' : 'none';
-        }
-
-        // Preview message
-        function previewMessage() {
-            const message = document.getElementById('messageContent').value;
-            const modal = document.getElementById('previewModal');
-            const content = document.getElementById('previewContent');
-
-            if (!message.trim()) {
-                showAlert('Masukkan pesan terlebih dahulu', 'danger');
-                return;
-            }
-
-            content.innerHTML = `
-                <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #ddd; max-width: 400px; margin: 0 auto;">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-                        <div style="width: 40px; height: 40px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <i class="fab fa-whatsapp" style="color: white;"></i>
-                        </div>
-                        <div>
-                            <div style="font-weight: bold;">WhatsApp Broadcast</div>
-                            <div style="font-size: 12px; color: #666;">Sekarang</div>
-                        </div>
-                    </div>
-                    <div style="background: #E8F5E9; padding: 15px; border-radius: 8px; white-space: pre-wrap;">
-                        ${message.replace(/\n/g, '<br>')}
-                    </div>
-                    <div style="margin-top: 15px; font-size: 12px; color: #666; text-align: center;">
-                        📱 Pesan ini akan dikirim sebagai broadcast
-                    </div>
-                </div>
-            `;
-
-            modal.style.display = 'flex';
-        }
-
-        // Close preview
-        function closePreview() {
-            document.getElementById('previewModal').style.display = 'none';
-        }
-
-        // Send broadcast
-        async function sendBroadcast() {
-            // Validation
-            if (isSending) {
-                showAlert('Broadcast sedang berjalan', 'warning');
-                return;
-            }
-
-            if (!window.isWhatsAppConnected || !window.isWhatsAppConnected()) {
-                showAlert('WhatsApp belum terhubung!', 'danger');
-                return;
-            }
-
-            const message = document.getElementById('messageContent').value.trim();
-            if (!message) {
-                showAlert('Masukkan pesan terlebih dahulu', 'danger');
-                return;
-            }
-
-            // Get recipients
-            const recipientType = document.querySelector('input[name="recipientType"]:checked').value;
-            let recipients = [];
-
-            if (recipientType === 'all') {
-                recipients = [...contacts];
-            } else if (recipientType === 'selected') {
-                const selectedIds = Array.from(document.querySelectorAll('.contact-checkbox:checked'))
-                    .map(cb => cb.value);
-                recipients = contacts.filter(c => selectedIds.includes(c.id));
-            } else if (recipientType === 'group') {
-                const group = document.getElementById('groupSelect').value;
-                recipients = group ?
-                    contacts.filter(c => c.group === group) :
-                    [...contacts];
-            }
-
-            if (recipients.length === 0) {
-                showAlert('Tidak ada penerima yang dipilih', 'danger');
-                return;
-            }
-
-            // WhatsApp limit check
-            if (recipients.length > 256) {
-                if (!confirm(`Anda akan mengirim ke ${recipients.length} kontak (melebihi batas 256 per sesi). Lanjutkan?`)) {
-                    return;
-                }
-            }
-
-            // File validation
-            const mediaFile = document.getElementById('mediaFile').files[0];
-            if (document.getElementById('messageType').value === 'media' && !mediaFile) {
-                showAlert('Pilih file untuk dikirim', 'danger');
-                return;
-            }
-
-            // Final confirmation
-            if (!confirm(`Kirim broadcast ke ${recipients.length} kontak?`)) {
-                return;
-            }
-
-            // Start broadcast
-            isSending = true;
-            cancelRequested = false;
-
-            // Show progress
-            document.getElementById('progressCard').style.display = 'block';
-            document.getElementById('sendButton').disabled = true;
-            document.getElementById('sendButton').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
-
-            // Initialize progress
-            let successCount = 0;
-            let failedCount = 0;
-            const totalRecipients = recipients.length;
-
-            document.getElementById('progressTotal').textContent = totalRecipients;
-            document.getElementById('progressSuccess').textContent = successCount;
-            document.getElementById('progressFailed').textContent = failedCount;
-            document.getElementById('progressRemaining').textContent = totalRecipients;
-
-            // Create broadcast record
-            let broadcastRef;
-            try {
-                broadcastRef = await db.collection('broadcasts').add({
-                    userId: auth.currentUser.uid,
-                    message: message.substring(0, 500),
-                    totalContacts: totalRecipients,
-                    status: 'sending',
-                    sentAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                currentBroadcastId = broadcastRef.id;
-
-            } catch (error) {
-                console.error('Error creating broadcast record:', error);
-                showAlert('Gagal membuat record broadcast', 'danger');
-                resetBroadcastState();
-                return;
-            }
-
-            // Send messages
-            for (let i = 0; i < recipients.length; i++) {
-                if (cancelRequested) {
-                    break;
-                }
-
-                const contact = recipients[i];
-
-                try {
-                    // Personalize message
-                    let personalizedMessage = message.replace(/{nama}/gi, contact.name || '');
-
-                    // Send via WhatsApp
-                    if (mediaFile) {
-                        await window.sendWhatsAppMedia(contact.phone, personalizedMessage, mediaFile);
-                    } else {
-                        await window.sendWhatsAppMessage(contact.phone, personalizedMessage);
-                    }
-
-                    successCount++;
-
-                    // Log success
-                    await db.collection('broadcast_logs').add({
-                        broadcastId: currentBroadcastId,
-                        userId: auth.currentUser.uid,
-                        phone: contact.phone,
-                        message: personalizedMessage.substring(0, 200),
-                        status: 'sent',
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-
-                } catch (error) {
-                    failedCount++;
-                    console.error(`Gagal kirim ke ${contact.phone}:`, error);
-
-                    // Log failure
-                    await db.collection('broadcast_logs').add({
-                        broadcastId: currentBroadcastId,
-                        userId: auth.currentUser.uid,
-                        phone: contact.phone,
-                        message: message.substring(0, 200),
-                        status: 'failed',
-                        error: error.message,
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-
-                    // Add to error list
-                    const errorList = document.getElementById('errorList');
-                    const errorItem = document.createElement('div');
-                    errorItem.style.padding = '5px 0';
-                    errorItem.style.borderBottom = '1px solid #eee';
-                    errorItem.innerHTML = `
-                        <div style="font-size: 12px;">
-                            <span style="color: #f44336;">❌ ${contact.phone}</span>
-                            <div style="color: #666;">${error.message.substring(0, 100)}...</div>
-                        </div>
-                    `;
-                    errorList.appendChild(errorItem);
-                }
-
-                // Update progress
-                const progress = ((i + 1) / totalRecipients) * 100;
-
-                document.getElementById('progressFill').style.width = `${progress}%`;
-                document.getElementById('progressPercent').textContent = `${Math.round(progress)}%`;
-                document.getElementById('progressText').textContent =
-                    `Mengirim ${i + 1}/${totalRecipients}`;
-
-                document.getElementById('progressSuccess').textContent = successCount;
-                document.getElementById('progressFailed').textContent = failedCount;
-                document.getElementById('progressRemaining').textContent = totalRecipients - (i + 1);
-
-                // Delay to avoid rate limiting
-                if (i < recipients.length - 1 && !cancelRequested) {
-                    await new Promise(resolve => setTimeout(resolve, 1000));
-                }
-            }
-
-            // Update broadcast record
-            try {
-                const status = cancelRequested ? 'cancelled' : 'completed';
-
-                await broadcastRef.update({
-                    status: status,
-                    successCount: successCount,
-                    failedCount: failedCount,
-                    completedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-            } catch (error) {
-                console.error('Error updating broadcast record:', error);
-            }
-
-            // Show result
-            if (cancelRequested) {
-                showAlert(`Broadcast dibatalkan. Berhasil: ${successCount}, Gagal: ${failedCount}`, 'warning');
-            } else {
-                showAlert(`Broadcast selesai! Berhasil: ${successCount}, Gagal: ${failedCount}`, 'success');
-            }
-
-            // Reset state
-            resetBroadcastState();
-
-            // Reload history
-            await loadBroadcastHistory();
-        }
-
-        // Cancel broadcast
-        function cancelBroadcast() {
-            if (!isSending) return;
-
-            if (confirm('Batalkan broadcast?')) {
-                cancelRequested = true;
-                document.getElementById('cancelButton').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membatalkan...';
-                document.getElementById('cancelButton').disabled = true;
-            }
-        }
-
-        // Reset broadcast state
-        function resetBroadcastState() {
-            isSending = false;
-            currentBroadcastId = null;
-            cancelRequested = false;
-
-            document.getElementById('progressCard').style.display = 'none';
-            document.getElementById('sendButton').disabled = false;
-            document.getElementById('sendButton').innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Broadcast';
-            document.getElementById('cancelButton').innerHTML = '<i class="fas fa-stop-circle"></i> Batalkan';
-            document.getElementById('cancelButton').disabled = false;
-
-            // Clear progress
-            document.getElementById('progressFill').style.width = '0%';
-            document.getElementById('progressPercent').textContent = '0%';
-            document.getElementById('errorList').innerHTML = '';
-        }
-
-        // Test connection
-        function testConnection() {
-            if (window.isWhatsAppConnected && window.isWhatsAppConnected()) {
-                showAlert('✅ WhatsApp terhubung dengan baik', 'success');
-            } else {
-                showAlert('❌ WhatsApp belum terhubung', 'danger');
-            }
-        }
-
-        // Connect WhatsApp
-        async function connectWhatsApp() {
-            if (typeof initWhatsApp === 'function') {
-                await initWhatsApp();
-            } else {
-                showAlert('Modul WhatsApp belum dimuat', 'danger');
-            }
-        }
-
-        // Update WhatsApp status
-        function updateWhatsAppStatus(connected) {
-            const statusDiv = document.getElementById('whatsappStatus');
-
-            if (connected) {
-                statusDiv.className = 'status-connected';
-                statusDiv.innerHTML = `
-                    <i class="fas fa-check-circle"></i>
-                    <div>
-                        <strong>WhatsApp terhubung</strong>
-                        <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.8;">
-                            Siap untuk broadcast
-                        </p>
-                    </div>
-                `;
-            } else {
-                statusDiv.className = 'status-disconnected';
-                statusDiv.innerHTML = `
-                    <i class="fas fa-times-circle"></i>
-                    <div>
-                        <strong>WhatsApp belum terhubung</strong>
-                        <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.8;">
-                            Hubungkan WhatsApp terlebih dahulu
-                        </p>
-                    </div>
-                `;
-            }
-
-            updateRecipientCount();
-        }
-
-        // Show usage modal
-        async function showUsage() {
-            const modal = document.getElementById('usageModal');
-            const usageStats = document.getElementById('usageStats');
-
-            const usage = window.usageMonitor ? window.usageMonitor.getUsage() : { reads: 0, writes: 0 };
-
-            usageStats.innerHTML = `
-                <div style="margin-bottom: 20px;">
-                    <h4 style="margin-bottom: 10px; color: #333;">Firebase Free Plan Usage</h4>
-                    <p style="color: #666; font-size: 14px;">
-                        Limit harian: 50K reads, 20K writes
-                    </p>
-                </div>
-                
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
-                        <div style="text-align: center;">
-                            <div style="font-size: 32px; font-weight: bold; color: #25D366;">
-                                ${usage.reads.toLocaleString()}
-                            </div>
-                            <div style="color: #666; font-size: 14px;">Reads Today</div>
-                        </div>
-                        <div style="text-align: center;">
-                            <div style="font-size: 32px; font-weight: bold; color: #128C7E;">
-                                ${usage.writes.toLocaleString()}
-                            </div>
-                            <div style="color: #666; font-size: 14px;">Writes Today</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div style="margin-top: 20px; padding: 15px; background: #E8F5E9; border-radius: 8px;">
-                    <h4 style="margin-bottom: 10px; font-size: 14px; color: #333;">Tips Optimasi:</h4>
-                    <ul style="margin: 0; padding-left: 20px; color: #666; font-size: 14px;">
-                        <li>Kirim broadcast maksimal 250 kontak per sesi</li>
-                        <li>Gunakan delay 1 detik antar pengiriman</li>
-                        <li>Hapus log lama secara berkala</li>
-                        <li>Export data untuk backup</li>
-                    </ul>
-                </div>
-            `;
-
-            modal.style.display = 'flex';
-        }
-
-        // Close modal
-        function closeModal() {
-            document.getElementById('usageModal').style.display = 'none';
-        }
-
-        // Show alert
-        function showAlert(message, type = 'info') {
-            const alertBox = document.getElementById('broadcastAlert');
-
-            alertBox.innerHTML = `
-                <div class="alert alert-${type}">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <i class="fas fa-${type === 'success' ? 'check-circle' :
-                    type === 'danger' ? 'exclamation-circle' :
-                        type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
-                        <span>${message}</span>
-                    </div>
-                    <button onclick="this.parentElement.remove()" 
-                            style="background: none; border: none; cursor: pointer; color: inherit;">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            `;
-
-            // Auto hide setelah 5 detik untuk success/warning
-            if (type !== 'danger') {
-                setTimeout(() => {
-                    if (alertBox.firstChild) {
-                        alertBox.firstChild.remove();
-                    }
-                }, 5000);
-            }
-        }
-
-        // Logout
-        async function logout() {
-            try {
-                if (window.whatsappClient && typeof window.disconnectWhatsApp === 'function') {
-                    try {
-                        await window.disconnectWhatsApp();
-                    } catch (e) {
-                        console.log('WhatsApp disconnect error:', e);
-                    }
-                }
-
-                await auth.signOut();
-                window.location.href = "login.html";
-
-            } catch (error) {
-                console.error('Logout error:', error);
-                showAlert('Logout error: ' + error.message, 'danger');
-            }
-        }
-
-        // Event listeners
-        document.getElementById('messageContent').addEventListener('input', updateCharCount);
-        document.getElementById('groupSelect').addEventListener('change', updateRecipientCount);
-
-        // Contacts checklist change event
-        document.addEventListener('change', (e) => {
-            if (e.target.classList.contains('contact-checkbox')) {
-                updateRecipientCount();
-            }
-        });
-
-        // Listen for WhatsApp status updates
-        window.addEventListener('whatsappStatus', (e) => {
-            updateWhatsAppStatus(e.detail.connected);
-        });
-
-        // Close modals on outside click
-        window.onclick = function (event) {
-            const modals = ['previewModal', 'usageModal'];
-            modals.forEach(modalId => {
-                const modal = document.getElementById(modalId);
-                if (event.target === modal) {
-                    modal.style.display = 'none';
-                }
-            });
-        };
-
-        // Load WhatsApp status on page load
-        setTimeout(() => {
-            if (window.isWhatsAppConnected && window.isWhatsAppConnected()) {
-                updateWhatsAppStatus(true);
-            }
-        }, 1000);
-
-        // Test WhatsApp connection
-        async function testWhatsAppConnection() {
-            try {
-                if (!window.isWhatsAppConnected || !window.isWhatsAppConnected()) {
-                    showAlert('WhatsApp belum terhubung. Klik "Hubungkan WhatsApp" terlebih dahulu.', 'danger');
-                    return false;
-                }
-
-                // Test dengan mengirim pesan ke diri sendiri
-                const user = auth.currentUser;
-                if (user && user.phoneNumber) {
-                    // Try to get user's phone from profile or use test number
-                    await window.sendWhatsAppMessage('628123456789', 'Test connection from broadcast panel');
-                    showAlert('Koneksi WhatsApp berhasil di-test', 'success');
-                } else {
-                    showAlert('WhatsApp terhubung', 'success');
-                }
-                return true;
-            } catch (error) {
-                console.error('Test connection error:', error);
-                showAlert('Test koneksi gagal: ' + error.message, 'danger');
-                return false;
-            }
-        }
-
-        // Simple send test message
-        async function sendTestMessage() {
-            if (!confirm('Kirim pesan test ke nomor Anda sendiri?')) return;
-
-            try {
-                const phone = prompt('Masukkan nomor WhatsApp Anda (contoh: 628123456789):');
-                if (!phone) return;
-
-                const message = 'Ini adalah pesan test dari WhatsApp Broadcast Panel';
-                await window.sendWhatsAppMessage(phone, message);
-                showAlert('Pesan test berhasil dikirim', 'success');
-            } catch (error) {
-                showAlert('Gagal mengirim pesan test: ' + error.message, 'danger');
-            }
-        }
-    </script>
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    
+    <script src="firebase-config.js"></script>
+    <script src="whatsapp-service.js"></script>
+    <script src="broadcast-app.js"></script>
 </body>
 
 </html>
